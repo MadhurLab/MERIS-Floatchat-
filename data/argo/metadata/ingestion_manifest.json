@@ -1,0 +1,15 @@
+{
+  "dataset_version": "development-v1",
+  "generated_at_utc": "2026-09-29T11:20:45.834634+00:00",
+  "input_directory": "data\\argo\\extracted",
+  "files_processed": 10,
+  "batches_written": 2,
+  "profiles_written": 10,
+  "measurements_written": 720,
+  "failed_files": 0,
+  "batch_size": 5,
+  "outputs": {
+    "profiles": "data\\argo\\processed\\profiles",
+    "measurements": "data\\argo\\processed\\measurements"
+  }
+}

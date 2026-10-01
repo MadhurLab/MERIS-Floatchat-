@@ -1,0 +1,31 @@
+{
+  "variables": [
+    "temperature"
+  ],
+  "filters": {
+    "spatial": {
+      "latitude_min": null,
+      "latitude_max": null,
+      "longitude_min": null,
+      "longitude_max": null
+    },
+    "temporal": {
+      "start": null,
+      "end": null
+    },
+    "pressure": {
+      "min_pressure": 500.0,
+      "max_pressure": 1000.0,
+      "unit": "dbar"
+    },
+    "platform": {
+      "platform_number": null
+    }
+  },
+  "measurement_mode": "raw",
+  "qc_policy": "good",
+  "operation": "average",
+  "visualization": {
+    "type": "none"
+  }
+}
