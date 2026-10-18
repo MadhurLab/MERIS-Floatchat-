@@ -47,3 +47,7 @@ data/argo/*.parquet
 Thumbs.db
 
 data/argo/raw/
+
+# Local backup copies
+*.backup
+*.backup-*
