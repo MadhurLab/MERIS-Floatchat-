@@ -1,0 +1,21 @@
+﻿{
+    "operation":  "average",
+    "measurement_mode":  "adjusted",
+    "variables":  [
+                      "salinity"
+                  ],
+    "qc_policy":  "all",
+    "filters":  {
+                    "spatial":  {
+                                    "latitude_max":  25,
+                                    "latitude_min":  5,
+                                    "longitude_min":  50,
+                                    "longitude_max":  75
+                                },
+                    "pressure":  {
+                                     "min_pressure":  1000,
+                                     "max_pressure":  1500,
+                                     "unit":  "dbar"
+                                 }
+                }
+}

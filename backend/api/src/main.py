@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api.src.routes.query import router as query_router
+from backend.api.src.routes.floats import router as floats_router
 
 
 app = FastAPI(
@@ -24,6 +25,11 @@ app.add_middleware(
 
 app.include_router(
     query_router,
+    prefix="/api",
+)
+
+app.include_router(
+    floats_router,
     prefix="/api",
 )
 

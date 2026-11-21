@@ -148,8 +148,10 @@ function App() {
   const [query, setQuery] = useState("");
   const [variable, setVariable] = useState<Variable>("temperature");
   const [region, setRegion] = useState("All regions");
+  const [tableSearch, setTableSearch] = useState("");
   const [depthMax, setDepthMax] = useState(2000);
   const [selectedFloat, setSelectedFloat] = useState<FloatPoint | null>(demoFloats[0]);
+  const [apiFloats, setApiFloats] = useState<FloatPoint[]>(demoFloats);
   const [selectedSuggestion, setSelectedSuggestion] = useState(suggestions[0]);
   const [result, setResult] = useState<string | null>(null);
   const [isQuerying, setIsQuerying] = useState(false);
@@ -173,33 +175,112 @@ function App() {
     }
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem("meris-history", JSON.stringify(history));
-  }, [history]);
+ useEffect(() => {
+  const initializeApi = async () => {
+    try {
+      // 1. Check whether MERIS backend is alive.
+      const healthResponse = await fetch(
+        `${API_URL}/health`,
+        { signal: AbortSignal.timeout(1800) }
+      );
 
-  useEffect(() => {
-    const checkHealth = async () => {
-      try {
-        const response = await fetch(`${API_URL}/health`, { signal: AbortSignal.timeout(1800) });
-        setApiOnline(response.ok);
-        setApiMode(response.ok ? "live" : "demo");
-      } catch {
-        setApiOnline(false);
-        setApiMode("demo");
+      if (!healthResponse.ok) {
+        throw new Error("MERIS API health check failed.");
       }
-    };
-    void checkHealth();
-  }, []);
 
-  const filteredFloats = useMemo(
-    () =>
-      demoFloats.filter(
-        (point) =>
-          (region === "All regions" || point.region === region) &&
-          point.depth <= depthMax
-      ),
-    [region, depthMax]
-  );
+      // 2. Fetch real ARGO profile locations from DuckDB.
+      const floatsResponse = await fetch(
+        `${API_URL}/api/floats`,
+        { signal: AbortSignal.timeout(10000) }
+      );
+
+      if (!floatsResponse.ok) {
+        throw new Error("MERIS float endpoint failed.");
+      }
+
+      const payload = await floatsResponse.json();
+
+      // 3. Convert API profile records into the dashboard's
+      // existing FloatPoint structure.
+      const liveFloats: FloatPoint[] = (payload.floats ?? []).map(
+        (point: {
+          profile_id: number;
+          platform_number: string;
+          cycle_number: number;
+          observation_time: string;
+          latitude: number;
+          longitude: number;
+          position_qc: string | null;
+          data_mode: string | null;
+        }) => ({
+          id: String(point.platform_number ?? point.profile_id),
+          lat: Number(point.latitude),
+          lon: Number(point.longitude),
+
+          // Profile endpoint does not contain measurement values.
+          // Keep these compatible with the existing dashboard.
+          temperature: 0,
+          salinity: 0,
+          oxygen: 0,
+          depth: 0,
+
+          // The current API endpoint does not expose an ocean-region
+          // classification, so retain a neutral region value.
+          region: "ARGO",
+        })
+      );
+
+      setApiFloats(liveFloats);
+      setApiOnline(true);
+      setApiMode("live");
+
+      // Select the first real profile if available.
+      if (liveFloats.length > 0) {
+        setSelectedFloat(liveFloats[0]);
+      }
+    } catch (error) {
+      console.warn(
+        "MERIS API unavailable. Falling back to demo data.",
+        error
+      );
+
+      setApiFloats(demoFloats);
+      setApiOnline(false);
+      setApiMode("demo");
+      setSelectedFloat(demoFloats[0]);
+    }
+  };
+
+  void initializeApi();
+}, []);
+
+const filteredFloats = useMemo(
+  () =>
+    apiFloats.filter((point) => {
+      const matchesRegion =
+        region === "All regions" || point.region === region;
+
+      const matchesDepth = point.depth <= depthMax;
+
+      const search = tableSearch.trim().toLowerCase();
+
+      const matchesSearch =
+        !search ||
+        String(point.id).toLowerCase().includes(search) ||
+        point.region.toLowerCase().includes(search) ||
+        String(point.lat).toLowerCase().includes(search) ||
+        String(point.lon).toLowerCase().includes(search) ||
+        String(point.depth).toLowerCase().includes(search) ||
+        String(point.temperature).toLowerCase().includes(search) ||
+        String(point.salinity).toLowerCase().includes(search) ||
+        String(point.oxygen).toLowerCase().includes(search);
+
+      return matchesRegion && matchesDepth && matchesSearch;
+    }),
+  [apiFloats, region, depthMax, tableSearch]
+);
+
+console.log("Table search:", tableSearch, "Results:", filteredFloats.length);
 
   const activeProfilePoint = profileData.find((p) => p.depth === profileDepth) ?? profileData[3];
 
@@ -543,10 +624,20 @@ function App() {
 
           {view === "data" && (
             <Page title="Data Explorer" subtitle="Inspect the fields exposed by the MERIS development dataset.">
-              <div className="table-toolbar"><Search size={17} /><input placeholder="Search variables, platforms or regions..." /><button onClick={() => flash("CSV export prepared for the selected development view.")}><Download size={16} /> Export</button></div>
+              <div className="table-toolbar"><Search size={17} /><input
+  value={tableSearch}
+  onChange={(e) => setTableSearch(e.target.value)}
+  placeholder="Search variables, platforms or regions..."
+/><button onClick={() => flash("CSV export prepared for the selected development view.")}><Download size={16} /> Export</button></div>
               <div className="panel table-wrap">
                 <table><thead><tr><th>Float ID</th><th>Region</th><th>Latitude</th><th>Longitude</th><th>Depth</th><th>Temperature</th><th>Salinity</th><th>Oxygen</th></tr></thead>
-                  <tbody>{filteredFloats.map((p) => <tr key={p.id} onClick={() => { setSelectedFloat(p); navigate("map"); }}><td>{p.id}</td><td>{p.region}</td><td>{p.lat.toFixed(2)}</td><td>{p.lon.toFixed(2)}</td><td>{p.depth}</td><td>{p.temperature}</td><td>{p.salinity}</td><td>{p.oxygen}</td></tr>)}</tbody>
+                  <tbody>{filteredFloats.map((p) => <tr
+  key={`${p.id}-${p.lat}-${p.lon}-${p.depth}`}
+  onClick={() => {
+    setSelectedFloat(p);
+    navigate("map");
+  }}
+><td>{p.id}</td><td>{p.region}</td><td>{p.lat.toFixed(2)}</td><td>{p.lon.toFixed(2)}</td><td>{p.depth}</td><td>{p.temperature}</td><td>{p.salinity}</td><td>{p.oxygen}</td></tr>)}</tbody>
                 </table>
               </div>
             </Page>

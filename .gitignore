@@ -1,4 +1,9 @@
-﻿# Node
+﻿
+# ==========================================
+# MERIS - Root Git Ignore
+# ==========================================
+
+# Node.js
 node_modules/
 frontend/node_modules/
 npm-debug.log*
@@ -8,11 +13,20 @@ yarn-error.log*
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 .venv/
 venv/
-*.egg-info/
+env/
 
-# Environment / secrets
+# Python testing and analysis
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
@@ -26,24 +40,79 @@ out/
 *.obj
 *.o
 
-# CMake
+# CMake generated files
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
 Makefile
 
-# MERIS generated data
+# Generated MERIS / ARGO data
 data/argo/processed/
 data/argo/meris.duckdb
 data/argo/*.parquet
+data/argo/raw/
 
-# IDE
+# IDE and editor files
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+.idea/
+*.iml
 
-# OS
+# Operating system files
 .DS_Store
 Thumbs.db
+Desktop.ini
 
-data/argo/raw/
+# ==========================================
+# Flutter / Dart
+# ==========================================
+
+# Dart and Flutter caches
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+
+# Android machine-specific files
+mobile/android/local.properties
+mobile/android/.gradle/
+
+# iOS generated files
+mobile/ios/Flutter/Generated.xcconfig
+mobile/ios/Flutter/flutter_export_environment.sh
+mobile/ios/Flutter/ephemeral/
+
+# macOS generated files
+mobile/macos/Flutter/Flutter-Generated.xcconfig
+mobile/macos/Flutter/GeneratedPluginRegistrant.swift
+mobile/macos/Flutter/ephemeral/
+
+# Flutter IDE files
+mobile/.idea/
+
+# ==========================================
+# SQFI Research
+# ==========================================
+
+# Alternate figure exports
+SQFI_publication_figures/
+
+# Temporary publication archive
+SQFI_publication_figures.zip
+
+# ==========================================
+# Third-party downloaded binaries / archives
+# ==========================================
+
+third_party/*.dll
+third_party/*.zip
+
+# ==========================================
+# Other generated artifacts
+# ==========================================
+
+*.log
+*.tmp
+*.bak

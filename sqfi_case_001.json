@@ -1,0 +1,40 @@
+{
+  "case_id": "SQFI-001",
+  "purpose": "Test adjusted measurement mode and QC-policy fidelity",
+  "input": {
+    "variables": ["salinity"],
+    "measurement_mode": "adjusted",
+    "qc_policy": "good",
+    "operation": "average",
+    "filters": {
+      "latitude": [5, 25],
+      "longitude": [50, 75],
+      "pressure_dbar": [1000, 1500],
+      "time": "all available years"
+    }
+  },
+  "results": {
+    "meris": {
+      "count": 44475,
+      "mean": 35.030951372589406
+    },
+    "reference_raw_no_qc": {
+      "count": 44475,
+      "mean": 35.030951372589406
+    },
+    "reference_raw_qc1": {
+      "count": 42198,
+      "mean": 35.017849
+    },
+    "reference_adjusted_no_qc": {
+      "count": 41251,
+      "mean": 35.032464
+    },
+    "reference_adjusted_qc1": {
+      "count": 39197,
+      "mean": 35.019418
+    }
+  },
+  "observation": "MERIS output matches the raw, unfiltered reference for this case despite the request for adjusted measurements and GOOD QC.",
+  "status": "initial_single_case_evidence_not_full_benchmark"
+}
