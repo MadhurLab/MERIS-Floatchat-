@@ -14,7 +14,6 @@ import {
   Map as MapIcon,
   Menu,
   MessageSquare,
-  Moon,
   Play,
   RefreshCw,
   Save,
@@ -45,8 +44,8 @@ import {
   Bar,
   Legend,
 } from "recharts";
-import { FormEvent, useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import "leaflet/dist/leaflet.css";
 import "./App.css";
 
