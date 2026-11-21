@@ -1,11 +1,14 @@
+
+# Gradle
 /.gradle
 /captures/
+
+# Android local configuration
 /local.properties
 GeneratedPluginRegistrant.java
 .cxx/
 
-# Remember to never publicly share your keystore.
-# See https://flutter.dev/to/reference-keystore
+# Android signing keys — never commit these
 key.properties
 **/*.keystore
 **/*.jks

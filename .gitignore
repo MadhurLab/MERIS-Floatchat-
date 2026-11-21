@@ -68,38 +68,30 @@ Desktop.ini
 # Flutter / Dart
 # ==========================================
 
-# Dart and Flutter caches
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages
 .pub-cache/
 
-# Android machine-specific files
 mobile/android/local.properties
 mobile/android/.gradle/
 
-# iOS generated files
 mobile/ios/Flutter/Generated.xcconfig
 mobile/ios/Flutter/flutter_export_environment.sh
 mobile/ios/Flutter/ephemeral/
 
-# macOS generated files
 mobile/macos/Flutter/Flutter-Generated.xcconfig
 mobile/macos/Flutter/GeneratedPluginRegistrant.swift
 mobile/macos/Flutter/ephemeral/
 
-# Flutter IDE files
 mobile/.idea/
 
 # ==========================================
 # SQFI Research
 # ==========================================
 
-# Alternate figure exports
 SQFI_publication_figures/
-
-# Temporary publication archive
 SQFI_publication_figures.zip
 
 # ==========================================
@@ -116,3 +108,7 @@ third_party/*.zip
 *.log
 *.tmp
 *.bak
+
+# Local backup copies
+*.backup
+*.backup-*
