@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: meris-api
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    disk:
+      name: meris-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: MERIS_DB_PATH
+        value: /var/data/meris.duckdb
+      - key: MERIS_BRIDGE_PATH
+        value: /app/backend/engine/bin/meris_json_bridge
