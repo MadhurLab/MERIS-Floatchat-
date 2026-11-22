@@ -11,7 +11,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential ca-certificates curl unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy source before compiling the native MERIS bridge.
 COPY . /app
 
 # DuckDB C API library matching the repository's v1.5.6 header.
@@ -40,4 +39,4 @@ RUN g++ -std=c++17 -O2 \
 RUN pip install --no-cache-dir -r backend/requirements.txt
 
 EXPOSE 10000
-CMD ["sh", "-c", "uvicorn backend.api.src.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
+CMD ["sh", "-c", "mkdir -p /var/data; if [ ! -f /var/data/meris.duckdb ] && [ -f /app/data/argo/meris.duckdb ]; then cp /app/data/argo/meris.duckdb /var/data/meris.duckdb; fi; exec uvicorn backend.api.src.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
