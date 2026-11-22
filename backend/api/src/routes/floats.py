@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 
 import duckdb
 from fastapi import APIRouter, HTTPException
@@ -11,11 +12,11 @@ router = APIRouter()
 # MERIS/backend/api/src/routes/floats.py
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
-DATABASE_PATH = (
-    PROJECT_ROOT
-    / "data"
-    / "argo"
-    / "meris.duckdb"
+DATABASE_PATH = Path(
+    os.getenv(
+        "MERIS_DB_PATH",
+        str(PROJECT_ROOT / "data" / "argo" / "meris.duckdb"),
+    )
 )
 
 
