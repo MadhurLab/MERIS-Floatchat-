@@ -2,7 +2,7 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    MERIS_DB_PATH=/var/data/meris.duckdb \
+    MERIS_DB_PATH=/app/data/argo/meris.duckdb \
     MERIS_BRIDGE_PATH=/app/backend/engine/bin/meris_json_bridge
 
 WORKDIR /app
@@ -39,4 +39,4 @@ RUN g++ -std=c++17 -O2 \
 RUN pip install --no-cache-dir -r backend/requirements.txt
 
 EXPOSE 10000
-CMD ["sh", "-c", "mkdir -p /var/data; if [ ! -f /var/data/meris.duckdb ] && [ -f /app/data/argo/meris.duckdb ]; then cp /app/data/argo/meris.duckdb /var/data/meris.duckdb; fi; exec uvicorn backend.api.src.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
+CMD ["sh", "-c", "exec uvicorn backend.api.src.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
