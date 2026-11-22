@@ -322,7 +322,10 @@ console.log("Table search:", tableSearch, "Results:", filteredFloats.length);
       if (response.ok) {
         const data: unknown = await response.json();
         if (typeof data === "string") answer = data;
-        else if (typeof data === "object" && data !== null && "message" in data && typeof data.message === "string") {
+        else if (typeof data === "object" && data !== null && "result" in data) {
+          const apiResult = (data as { result?: { message?: string; error?: string; clarification_question?: string } }).result;
+          answer = apiResult?.message ?? apiResult?.clarification_question ?? apiResult?.error ?? JSON.stringify(data, null, 2);
+        } else if (typeof data === "object" && data !== null && "message" in data && typeof data.message === "string") {
           answer = data.message;
         } else {
           answer = JSON.stringify(data, null, 2);
