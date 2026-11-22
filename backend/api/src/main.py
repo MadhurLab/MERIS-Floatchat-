@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+import os
 
 from backend.api.src.routes.query import router as query_router
 from backend.api.src.routes.floats import router as floats_router
@@ -17,6 +18,7 @@ app.add_middleware(
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ],
+    allow_origin_regex=os.getenv("MERIS_CORS_ORIGIN_REGEX", r"https://.*[.]vercel[.]app"),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
