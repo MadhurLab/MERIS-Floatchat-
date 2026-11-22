@@ -11,7 +11,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential ca-certificates curl unzip \
     && rm -rf /var/lib/apt/lists/*
 
-# DuckDB C API shared library matching the checked-in v1.5.6 header.
+# Copy source before compiling the native MERIS bridge.
+COPY . /app
+
+# DuckDB C API library matching the repository's v1.5.6 header.
 RUN mkdir -p /opt/duckdb /app/backend/engine/bin \
     && curl -fsSL https://github.com/duckdb/duckdb/releases/download/v1.5.6/libduckdb-linux-amd64.zip -o /tmp/duckdb.zip \
     && unzip -q /tmp/duckdb.zip -d /opt/duckdb \
@@ -21,7 +24,6 @@ RUN mkdir -p /opt/duckdb /app/backend/engine/bin \
     && ldconfig \
     && rm -rf /tmp/duckdb.zip /opt/duckdb
 
-# Build the existing MERIS C++ JSON bridge for Linux.
 RUN g++ -std=c++17 -O2 \
     -Ibackend/engine/include \
     -Ithird_party \
@@ -35,10 +37,7 @@ RUN g++ -std=c++17 -O2 \
     -Wl,-rpath,/usr/local/lib \
     -o backend/engine/bin/meris_json_bridge
 
-COPY backend/requirements.txt /app/backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
-
-COPY . /app
 
 EXPOSE 10000
 CMD ["sh", "-c", "uvicorn backend.api.src.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
