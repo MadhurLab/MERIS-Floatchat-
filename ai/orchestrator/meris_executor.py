@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -19,22 +20,20 @@ class MERISExecutor:
         project_root = Path(__file__).resolve().parents[2]
 
         # Original C++ bridge location.
+        default_bridge = (
+            project_root / "backend" / "engine" / "tests" / "meris_json_bridge.exe"
+            if os.name == "nt"
+            else project_root / "backend" / "engine" / "bin" / "meris_json_bridge"
+        )
         self.bridge_path = Path(
-            bridge_path
-            or project_root
-            / "backend"
-            / "engine"
-            / "tests"
-            / "meris_json_bridge.exe"
+            bridge_path or os.getenv("MERIS_BRIDGE_PATH") or default_bridge
         )
 
         # Original MERIS DuckDB database.
         self.database_path = Path(
             database_path
-            or project_root
-            / "data"
-            / "argo"
-            / "meris.duckdb"
+            or os.getenv("MERIS_DB_PATH")
+            or project_root / "data" / "argo" / "meris.duckdb"
         )
 
         # ASCII-only temporary directory.
@@ -135,40 +134,25 @@ class MERISExecutor:
         )
 
         # ---------------------------------------------------------
-        # 7. Create ASCII-only temporary database path
+        # 7. Resolve database path for the current platform
         # ---------------------------------------------------------
-        #
-        # The C++ bridge currently receives database paths through
-        # narrow command-line arguments. Copying the database into
-        # TEMP avoids the Unicode path problem.
-        #
+        # Windows keeps the historical ASCII-only copy workaround.
+        # Linux passes the configured persistent-disk path directly.
+        runtime_database = self.database_path
 
-        runtime_database = (
-            self.runtime_directory
-            / "meris.duckdb"
-        )
-
-        try:
-
-            shutil.copy2(
-                self.database_path,
-                runtime_database,
-            )
-
-        except OSError as error:
-
-            return {
-                "success": False,
-                "stage": "python_executor",
-                "error":
-                    "Failed to create temporary "
-                    "DuckDB database copy.",
-                "details": str(error),
-                "source_database":
-                    str(self.database_path),
-                "runtime_database":
-                    str(runtime_database),
-            }
+        if os.name == "nt":
+            runtime_database = self.runtime_directory / "meris.duckdb"
+            try:
+                shutil.copy2(self.database_path, runtime_database)
+            except OSError as error:
+                return {
+                    "success": False,
+                    "stage": "python_executor",
+                    "error": "Failed to create temporary DuckDB database copy.",
+                    "details": str(error),
+                    "source_database": str(self.database_path),
+                    "runtime_database": str(runtime_database),
+                }
 
         # ---------------------------------------------------------
         # 8. Verify runtime files
@@ -189,7 +173,8 @@ class MERISExecutor:
                 "success": False,
                 "stage": "python_executor",
                 "error":
-                    "Runtime DuckDB database was not created.",
+                    "DuckDB database was not found.",
+                "database_path": str(runtime_database),
             }
 
         # ---------------------------------------------------------
